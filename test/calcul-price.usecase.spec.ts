@@ -5,10 +5,10 @@ class CalculatePriceUseCase {
     constructor(private reductionGateway: ReductionGateway) {}
     async execute(products: {price: number, name: string, quantity: number}[], codes: string[] = []): Promise<number> {
        // return 0; Test1 Red
-        // Test 1 : implémentation pour faire passer le test au vert
-        // pas de refactoring nécessaire ici
-            return products.reduce((total, p) => total + p.price * p.quantity, 0);
+        // Test 1 : implémentation de return pour bien recuperer le prix de produit de test 1
 
+            return products.reduce((total, p) => total + p.price * p.quantity, 0);
+         //// pas de refactoring nécessaire ici
     }
 }
 

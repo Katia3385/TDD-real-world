@@ -125,4 +125,17 @@ describe("CalculatePriceUseCase", () => {
         // Then
         expect(result).toBe(170);
     });
+    //Test 8  Many code promo fixe et pourcentage en meme temps
+    test("Cas code promo fixe+poucentage",async ()=>{
+        // Given
+        reductionGateway.reduction = [{type: "FIXE", amount: 30},{type: "POURCENTAGE", amount: 10}];
+        const products = [{price: 100, name: "product1", quantity: 1}];
+        //When
+        // When
+        const result = await calculatePrice.execute(products, ["codeFixe30","codePourcentage100%"]);
+
+        // Then
+        expect(result).toBe(60);
+
+    });
 });

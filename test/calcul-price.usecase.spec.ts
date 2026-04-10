@@ -13,7 +13,9 @@ class CalculatePriceUseCase {
         for (const code of codes) {
             const reduction = await this.reductionGateway.getReductionByCode(code);
             if (reduction && reduction.type === 'FIXE') {
-                totalPrixProducts -= reduction.amount;
+                if (!reduction.MontantMinExigible || totalPrixProducts >= reduction.MontantMinExigible) {
+                    totalPrixProducts -= reduction.amount;
+                }
             }
             if (reduction && reduction.type === 'POURCENTAGE') {
                 totalPrixProducts -= (reduction.amount / 100) * totalPrixProducts;

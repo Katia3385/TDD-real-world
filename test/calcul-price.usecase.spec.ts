@@ -6,9 +6,18 @@ class CalculatePriceUseCase {
     async execute(products: {price: number, name: string, quantity: number}[], codes: string[] = []): Promise<number> {
        // return 0; Test1 Red
         // Test 1 : implémentation de return pour bien recuperer le prix de produit de test 1
+        let totalPrixProducts = products.reduce((sum, p) => sum + p.price * p.quantity, 0);
+        //// pas de refactoring nécessaire ici
+        // Test 3 : appliquer la réduction fixe
+        for (const code of codes) {
+            const reduction = await this.reductionGateway.getReductionByCode(code);
+            if (reduction && reduction.type === 'FIXE') {
+                totalPrixProducts -= reduction.amount;
+            }
+        }
 
-            return products.reduce((total, p) => total + p.price * p.quantity, 0);
-         //// pas de refactoring nécessaire ici
+        return totalPrixProducts;
+
     }
 }
 
@@ -58,11 +67,11 @@ describe("CalculatePriceUseCase", () => {
     // Test 3 : un produit avec code promo de réduction fixe
     test("1 produit avec code promo reduction fixe", async () => {
         // Given
+        reductionGateway.reduction = {type: "FIXE", amount: 30};
         const products = [{price: 100, name: "product1", quantity: 1}];
-        reductionGateway.reduction = {type: "FIXED", amount: 30};
 
         // When
-        const result = await calculatePrice.execute(products, ["code30"]);
+        const result = await calculatePrice.execute(products, ["codeFixe30"]);
 
         // Then
         expect(result).toBe(70);

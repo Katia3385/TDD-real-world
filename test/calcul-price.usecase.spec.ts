@@ -155,4 +155,14 @@ describe("CalculatePriceUseCase", () => {
         //Then
         expect(result).toBe(100);
     });
+    //Test 10 many Produit On applique 1 achet 1 offertt
+    test("Cas 1 Achet --1Offert sur plsrs Produits nombre des produits achete non paire",async () => {
+        //Given
+        reductionGateway.reduction = {"1Offert": {type: "1OFFERT", amount: 30}};
+        const product = [{price: 100, name: "product1", quantity: 3}];
+        //When
+        const result = await calculatePrice.execute(product, ["1Offert"]);
+        //Then
+        expect(result).toBe(200);
+    });
 });

@@ -9,32 +9,46 @@ class CalculatePriceUseCase {
        // return 0; Test1 Red
         // Test 1 : implémentation de return pour bien recuperer le prix de produit de test 1
         let totalPrixProducts = products.reduce((sum, p) => sum + p.price * p.quantity, 0);
-        //// pas de refactoring nécessaire ici
-        // Test 3 : appliquer la réduction fixe
+
         for (const code of codes) {
             const reduction = await this.reductionGateway.getReductionByCode(code);
-            if (reduction && reduction.type === 'FIXE') {
-                if (!reduction.MontantMinExigible || totalPrixProducts >= reduction.MontantMinExigible) {
-                    totalPrixProducts -= reduction.amount;
+            if (reduction) {
+                totalPrixProducts = this.appliquerReduction(reduction, totalPrixProducts, products);
+            }
+        }
+
+        if (totalPrixProducts < 1) totalPrixProducts = 1;
+        this.notificationService?.notify(totalPrixProducts);
+        return totalPrixProducts;
+    }
+
+    private appliquerReduction(
+        reduction: {type: string, amount: number, MontantMinExigible?: number},
+        total: number,
+        products: {price: number, name: string, quantity: number}[]
+    ): number
+    {
+        switch (reduction.type) {
+            case 'FIXE':
+                if (!reduction.MontantMinExigible || total >= reduction.MontantMinExigible) {
+                    return total - reduction.amount;
                 }
-            }
-            if (reduction && reduction.type === 'POURCENTAGE') {
-                totalPrixProducts -= (reduction.amount / 100) * totalPrixProducts;
-            }
-            if (reduction && reduction.type === '1OFFERT') {
-                totalPrixProducts = products.reduce((sum, p) => {
+                return total;
+            case 'POURCENTAGE':
+                return total - (reduction.amount / 100) * total;
+            case '1OFFERT':
+                return products.reduce((sum, p) => {
                     const paidQuantity = Math.ceil(p.quantity / 2);
                     return sum + p.price * paidQuantity;
                 }, 0);
-            }
-            if (reduction && reduction.type === 'BLACKFRIDAY' && this.dateService.isBlackFriday()) {
-                totalPrixProducts -= (reduction.amount / 100) * totalPrixProducts;
-            }
+            case 'BLACKFRIDAY':
+                if (this.dateService.isBlackFriday()) {
+                    return total - (reduction.amount / 100) * total;
+                }
+                return total;
+            default:
+                return total;
         }
-        if (totalPrixProducts < 1) return totalPrixProducts = 1;
-        this.notificationService?.notify(totalPrixProducts);
-        return totalPrixProducts;
-
     }
 }
 

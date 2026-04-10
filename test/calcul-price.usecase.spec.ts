@@ -76,5 +76,16 @@ describe("CalculatePriceUseCase", () => {
         // Then
         expect(result).toBe(70);
     });
+    //Test4 pour les reduction Fixe ne jamais amener le prixTotal < 1 euro
+     test("Cas reduction fixe si PrixFinal==0--> 1euro", async () => {
+         // Given
+         reductionGateway.reduction = {type: "FIXE", amount: 30};
+         const products = [{price: 30, name: "product1", quantity: 1}];
 
+         // When
+         const result = await calculatePrice.execute(products, ["codeFixe30"]);
+
+         // Then
+         expect(result).toBe(1);
+     });
 });

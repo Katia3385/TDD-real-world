@@ -113,4 +113,16 @@ describe("CalculatePriceUseCase", () => {
         // Then
         expect(result).toBe(1);
     });
+    //Test7:many products with reduction Fixe
+    test("Cas reduction fixe sur many products", async () => {
+        // Given
+        reductionGateway.reduction = {type: "FIXE", amount: 30};
+        const products = [{price: 100, name: "product1", quantity: 1},{price: 50, name: "product2", quantity: 2}];
+
+        // When
+        const result = await calculatePrice.execute(products, ["codeFixe30"]);
+
+        // Then
+        expect(result).toBe(170);
+    });
 });

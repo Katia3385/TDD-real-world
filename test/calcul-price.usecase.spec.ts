@@ -89,4 +89,15 @@ describe("CalculatePriceUseCase", () => {
          // Then
          expect(result).toBe(1);
      });
+     //pourcentage now
+    //test5:1 produit avec reduction en pourcentage
+    test("1 produit avec code promo reduction pourcentage",async ()=>{
+        // Given
+        reductionGateway.reduction = {type: "POURCENTAGE", amount: 10};
+        const products = [{price: 100, name: "product1", quantity: 1}];
+        // When
+        const result = await calculatePrice.execute(products, ["codePourcentage10"]);
+        // Then
+        expect(result).toBe(90);
+    });
 });

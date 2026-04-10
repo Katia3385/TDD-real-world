@@ -30,11 +30,13 @@ interface ReductionGateway {
     getReductionByCode(code: string): Promise<{type: string, amount: number}>;
 }
 
-
+//pour faire passer le Test 8 le probleme Stub retourne un tableau mais la gateway attend un objet unique so on fait object-cle-Value
 class StubReductionGateway implements ReductionGateway {
-    public reduction: any;
+    public reduction: {
+                        [code: string]: {type: string, amount: number}
+                       } = {};
     getReductionByCode(code: string): Promise<{type: string, amount: number}> {
-        return Promise.resolve(this.reduction);
+        return Promise.resolve(this.reduction[code]);
     }
 }
 
@@ -71,7 +73,7 @@ describe("CalculatePriceUseCase", () => {
     // Test 3 : un produit avec code promo de réduction fixe
     test("1 produit avec code promo reduction fixe", async () => {
         // Given
-        reductionGateway.reduction = {type: "FIXE", amount: 30};
+        reductionGateway.reduction ={"codeFixe30": {type: "FIXE", amount: 30}};
         const products = [{price: 100, name: "product1", quantity: 1}];
 
         // When
@@ -83,7 +85,7 @@ describe("CalculatePriceUseCase", () => {
     //Test4 pour les reduction Fixe ne jamais amener le prixTotal < 1 euro
      test("Cas reduction fixe si PrixFinal==0--> 1euro", async () => {
          // Given
-         reductionGateway.reduction = {type: "FIXE", amount: 30};
+         reductionGateway.reduction ={"codeFixe30": {type: "FIXE", amount: 30}};
          const products = [{price: 30, name: "product1", quantity: 1}];
 
          // When
@@ -96,7 +98,7 @@ describe("CalculatePriceUseCase", () => {
     //test5:1 produit avec reduction en pourcentage
     test("1 produit avec code promo reduction pourcentage",async ()=>{
         // Given
-        reductionGateway.reduction = {type: "POURCENTAGE", amount: 10};
+        reductionGateway.reduction ={"codePourcentage10": {type: "POURCENTAGE", amount: 10}};
         const products = [{price: 100, name: "product1", quantity: 1}];
         // When
         const result = await calculatePrice.execute(products, ["codePourcentage10"]);
@@ -106,17 +108,17 @@ describe("CalculatePriceUseCase", () => {
     //Test6: min 1 euro le prixFinzl
     test("Cas reduction pourcentage pour 1 produit le prixFinal>=1 euro ",async ()=>{
         // Given
-        reductionGateway.reduction = {type: "POURCENTAGE", amount: 100};
+        reductionGateway.reduction = {"codePourcentage10": {type: "POURCENTAGE", amount: 100}};
         const products = [{price: 100, name: "product1", quantity: 1}];
         // When
-        const result = await calculatePrice.execute(products, ["codePourcentage100%"]);
+        const result = await calculatePrice.execute(products, ["codePourcentage10"]);
         // Then
         expect(result).toBe(1);
     });
     //Test7:many products with reduction Fixe
     test("Cas reduction fixe sur many products", async () => {
         // Given
-        reductionGateway.reduction = {type: "FIXE", amount: 30};
+        reductionGateway.reduction = {"codeFixe30": {type: "FIXE", amount: 30}};
         const products = [{price: 100, name: "product1", quantity: 1},{price: 50, name: "product2", quantity: 2}];
 
         // When
@@ -128,14 +130,16 @@ describe("CalculatePriceUseCase", () => {
     //Test 8  Many code promo fixe et pourcentage en meme temps
     test("Cas code promo fixe+poucentage",async ()=>{
         // Given
-        reductionGateway.reduction = [{type: "FIXE", amount: 30},{type: "POURCENTAGE", amount: 10}];
+        reductionGateway.reduction = {
+            "codeFixe30": {type: "FIXE", amount: 30},
+            "codePourcentage10": {type: "POURCENTAGE", amount: 10}
+        };
         const products = [{price: 100, name: "product1", quantity: 1}];
-        //When
         // When
-        const result = await calculatePrice.execute(products, ["codeFixe30","codePourcentage100%"]);
+        const result = await calculatePrice.execute(products, ["codeFixe30","codePourcentage10"]);
 
         // Then
-        expect(result).toBe(60);
+        expect(result).toBe(63);
 
     });
 });

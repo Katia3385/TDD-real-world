@@ -183,4 +183,15 @@ describe("CalculatePriceUseCase", () => {
         //Then
         expect(result).toBe(50);
     });
+    //Test 12 on est pas en Blackfriday
+    test("Cas no BlackFriday avec 1 produit",async () => {
+        //Given
+        reductionGateway.reduction = {"blackFriday": {type: "BLACKFRIDAY", amount: 50}};
+        const product = [{price: 100, name: "product1", quantity: 1}];
+        calculatePrice = new CalculatePriceUseCase(reductionGateway, new FakeDateService(false));
+        ///When
+        const result = await calculatePrice.execute(product, ["blackFriday"]);
+        //Then
+        expect(result).toBe(100);
+    });
 });

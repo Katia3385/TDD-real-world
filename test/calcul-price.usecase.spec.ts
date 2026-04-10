@@ -217,4 +217,19 @@ describe("CalculatePriceUseCase", () => {
         //Then
         expect(result).toBe(70);
     });
+    //Test 15 notifier un client apres calcul de prix
+    test("Cas notification envoyée apres calcul de prix",async ()=>{
+        // Given
+        const mockNotification = new MockNotificationService();
+        reductionGateway.reduction = {"codeFixe30": {type: "FIXE", amount: 30}};
+        calculatePrice = new CalculatePriceUseCase(reductionGateway, new VraiDateService(), mockNotification);
+        const product = [{price: 100, name: "product1", quantity: 1}];
+
+        // When
+        const result = await calculatePrice.execute(product, ["codeFixe30"]);
+
+        // Then
+        expect(result).toBe(70);
+        expect(mockNotification.notifyCalledWith).toBe(70);
+    });
 });

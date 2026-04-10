@@ -37,15 +37,15 @@ class CalculatePriceUseCase {
 
 
 interface ReductionGateway {
-    getReductionByCode(code: string): Promise<{type: string, amount: number}>;
+    getReductionByCode(code: string): Promise<{type: string, amount: number,MontantMinExigible?: number}>;
 }
 
 //pour faire passer le Test 8 le probleme Stub retourne un tableau mais la gateway attend un objet unique so on fait object-cle-Value
 class StubReductionGateway implements ReductionGateway {
     public reduction: {
-                        [code: string]: {type: string, amount: number}
+                        [code: string]: {type: string, amount: number,MontantMinExigible?: number}
                        } = {};
-    getReductionByCode(code: string): Promise<{type: string, amount: number}> {
+    getReductionByCode(code: string): Promise<{type: string, amount: number,MontantMinExigible?: number}> {
         return Promise.resolve(this.reduction[code]);
     }
 }
@@ -194,4 +194,14 @@ describe("CalculatePriceUseCase", () => {
         //Then
         expect(result).toBe(100);
     });
+    //Test 13 Appliquer une reduction si le montant total de la commande depasse certain montant like " un seuil"
+   test("Cas Appliquer une reduction si montant total depasse un seuil min",async () => {
+       //Given
+       reductionGateway.reduction = {"codeFixe30": {type: "FIXE", amount: 30, MontantMinExigible:150}};
+       const product = [{price: 100, name: "product1", quantity: 1}];
+       ///When
+       const result = await calculatePrice.execute(product, ["codeFixe30"]);
+       //Then
+       expect(result).toBe(100);
+   });
 });

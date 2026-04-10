@@ -103,4 +103,14 @@ describe("CalculatePriceUseCase", () => {
         // Then
         expect(result).toBe(90);
     });
+    //Test6: min 1 euro le prixFinzl
+    test("Cas reduction pourcentage pour 1 produit le prixFinal>=1 euro ",async ()=>{
+        // Given
+        reductionGateway.reduction = {type: "POURCENTAGE", amount: 100};
+        const products = [{price: 100, name: "product1", quantity: 1}];
+        // When
+        const result = await calculatePrice.execute(products, ["codePourcentage100%"]);
+        // Then
+        expect(result).toBe(1);
+    });
 });

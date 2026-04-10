@@ -197,7 +197,7 @@ describe("CalculatePriceUseCase", () => {
         expect(result).toBe(100);
     });
     //Test 13 Appliquer une reduction si le montant total de la commande depasse certain montant like " un seuil"
-   test("Cas Appliquer une reduction si montant total depasse un seuil min",async () => {
+   test("Cas ne pas Appliquer une reduction si montant total depasse pas un seuil min",async () => {
        //Given
        reductionGateway.reduction = {"codeFixe30": {type: "FIXE", amount: 30, MontantMinExigible:150}};
        const product = [{price: 100, name: "product1", quantity: 1}];
@@ -206,4 +206,14 @@ describe("CalculatePriceUseCase", () => {
        //Then
        expect(result).toBe(100);
    });
+   //Test14
+    test("Cas Appliquer une reduction si montant total depasse un seuil min",async () => {
+        //Given
+        reductionGateway.reduction = {"codeFixe30": {type: "FIXE", amount: 30, MontantMinExigible:60}};
+        const product = [{price: 100, name: "product1", quantity: 1}];
+        ///When
+        const result = await calculatePrice.execute(product, ["codeFixe30"]);
+        //Then
+        expect(result).toBe(70);
+    });
 });

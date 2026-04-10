@@ -43,4 +43,17 @@ describe("CalculatePriceUseCase", () => {
         // then
         expect(result).toBe(10);
     });
+    //Test2 on test many products avec plsrs quantites
+    test("2 produits many quantities no promo pour l'instant ", async () => {
+        //Given
+        const products = [
+            {price: 10, name: "product1", quantity: 2},
+            {price: 5, name: "product2", quantity: 3}
+        ];
+        //When
+        const result = await calculatePrice.execute(products);
+        //Then
+        expect(result).toBe(35);
+    });
+
 });

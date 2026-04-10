@@ -15,7 +15,8 @@ class CalculatePriceUseCase {
                 totalPrixProducts -= reduction.amount;
             }
         }
-
+        if (totalPrixProducts < 1) return totalPrixProducts = 1;
+        else
         return totalPrixProducts;
 
     }

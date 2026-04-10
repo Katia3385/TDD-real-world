@@ -17,6 +17,9 @@ class CalculatePriceUseCase {
             if (reduction && reduction.type === 'POURCENTAGE') {
                 totalPrixProducts -= (reduction.amount / 100) * totalPrixProducts;
             }
+            if (reduction && reduction.type === '1OFFERT') {
+                totalPrixProducts = totalPrixProducts / 2;
+            }
         }
         if (totalPrixProducts < 1) return totalPrixProducts = 1;
         else

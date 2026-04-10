@@ -134,12 +134,22 @@ describe("CalculatePriceUseCase", () => {
             "codeFixe30": {type: "FIXE", amount: 30},
             "codePourcentage10": {type: "POURCENTAGE", amount: 10}
         };
-        const products = [{price: 100, name: "product1", quantity: 1}];
+        const product = [{price: 100, name: "product1", quantity: 1}];
         // When
-        const result = await calculatePrice.execute(products, ["codeFixe30","codePourcentage10"]);
+        const result = await calculatePrice.execute(product, ["codeFixe30","codePourcentage10"]);
 
         // Then
         expect(result).toBe(63);
 
+    });
+    //Test9 1 Achete 1 offert
+    test("Cas 1 Achete -- > 1 Offert ",async ()=>{
+        //Given
+        reductionGateway.reduction = {"1Offert": {type: "1OFFERT", amount: 30}};
+        const product = [{price: 100, name: "product1", quantity: 2}];
+        //When
+        const result = await calculatePrice.execute(product, ["1Offert"]);
+        //Then
+        expect(result).toBe(100);
     });
 });

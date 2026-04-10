@@ -18,7 +18,10 @@ class CalculatePriceUseCase {
                 totalPrixProducts -= (reduction.amount / 100) * totalPrixProducts;
             }
             if (reduction && reduction.type === '1OFFERT') {
-                totalPrixProducts = totalPrixProducts / 2;
+                totalPrixProducts = products.reduce((sum, p) => {
+                    const paidQuantity = Math.ceil(p.quantity / 2);
+                    return sum + p.price * paidQuantity;
+                }, 0);
             }
         }
         if (totalPrixProducts < 1) return totalPrixProducts = 1;

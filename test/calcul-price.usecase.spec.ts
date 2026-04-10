@@ -55,5 +55,17 @@ describe("CalculatePriceUseCase", () => {
         //Then
         expect(result).toBe(35);
     });
+    // Test 3 : un produit avec code promo de réduction fixe
+    test("1 produit avec code promo reduction fixe", async () => {
+        // Given
+        const products = [{price: 100, name: "product1", quantity: 1}];
+        reductionGateway.reduction = {type: "FIXED", amount: 30};
+
+        // When
+        const result = await calculatePrice.execute(products, ["code30"]);
+
+        // Then
+        expect(result).toBe(70);
+    });
 
 });

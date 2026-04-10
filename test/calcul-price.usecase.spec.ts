@@ -24,6 +24,9 @@ class CalculatePriceUseCase {
                     return sum + p.price * paidQuantity;
                 }, 0);
             }
+            if (reduction && reduction.type === 'BLACKFRIDAY' && this.dateService.isBlackFriday()) {
+                totalPrixProducts -= (reduction.amount / 100) * totalPrixProducts;
+            }
         }
         if (totalPrixProducts < 1) return totalPrixProducts = 1;
         else

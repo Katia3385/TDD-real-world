@@ -1,8 +1,9 @@
 import {describe, expect, test, beforeEach} from "vitest";
-
+import {DateService, VraiDateService} from "@/DateService";
+import {FakeDateService} from "./FakeDateService";
 
 class CalculatePriceUseCase {
-    constructor(private reductionGateway: ReductionGateway) {}
+    constructor(private reductionGateway: ReductionGateway, private dateService: DateService = new VraiDateService()) {}
     async execute(products: {price: number, name: string, quantity: number}[], codes: string[] = []): Promise<number> {
        // return 0; Test1 Red
         // Test 1 : implémentation de return pour bien recuperer le prix de produit de test 1
@@ -167,5 +168,16 @@ describe("CalculatePriceUseCase", () => {
         const result = await calculatePrice.execute(product, ["1Offert"]);
         //Then
         expect(result).toBe(200);
+    });
+    //Test 11 BlackFriday j'ai deja implemente un fake pour les date
+    test("Cas BlackFriday avec 1 produit",async () => {
+        //Given
+        reductionGateway.reduction = {"blackFriday": {type: "BLACKFRIDAY", amount: 50}};
+        const product = [{price: 100, name: "product1", quantity: 1}];
+        calculatePrice = new CalculatePriceUseCase(reductionGateway, new FakeDateService(true));
+        ///When
+        const result = await calculatePrice.execute(product, ["blackFriday"]);
+        //Then
+        expect(result).toBe(50);
     });
 });

@@ -1,9 +1,10 @@
 import {describe, expect, test, beforeEach} from "vitest";
 import {DateService, VraiDateService} from "@/DateService";
 import {FakeDateService} from "./FakeDateService";
-
+import {MockNotificationService} from "./MockNotificationService";
+import {NotificationService} from "@/NotificationService";
 class CalculatePriceUseCase {
-    constructor(private reductionGateway: ReductionGateway, private dateService: DateService = new VraiDateService()) {}
+    constructor(private reductionGateway: ReductionGateway, private dateService: DateService = new VraiDateService(), private notificationService?: NotificationService) {}
     async execute(products: {price: number, name: string, quantity: number}[], codes: string[] = []): Promise<number> {
        // return 0; Test1 Red
         // Test 1 : implémentation de return pour bien recuperer le prix de produit de test 1
@@ -31,7 +32,7 @@ class CalculatePriceUseCase {
             }
         }
         if (totalPrixProducts < 1) return totalPrixProducts = 1;
-        else
+        this.notificationService?.notify(totalPrixProducts);
         return totalPrixProducts;
 
     }

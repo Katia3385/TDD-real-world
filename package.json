@@ -17,12 +17,12 @@
     "@stryker-mutator/typescript": "4.0.0",
     "@stryker-mutator/vitest-runner": "9.1.1",
     "@types/node": "24.5.2",
-    "@vitest/coverage-v8": "3.2.4",
+    "@vitest/coverage-v8": "4.1.8",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "4.2.0",
     "typescript": "^5.9.2",
     "vite-tsconfig-paths": "5.1.4",
-    "vitest": "^3.2.4"
+    "vitest": "^4.1.8"
   },
   "dependencies": {
     "@types/knex": "^0.15.2",
